@@ -1,159 +1,281 @@
 
+
 <!DOCTYPE html>
 <html lang="bg">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BG quiz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BG QUIZ by Konstantin</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;min-height:100vh;color:white;
- font-family:Arial,sans-serif;
- background:radial-gradient(circle at top,#293c78,#101329 65%,#080b18);
- display:flex;justify-content:center;align-items:center;padding:20px
+ margin:0;min-height:100vh;padding:20px;
+ font-family:Arial,sans-serif;color:white;text-align:center;
+ background:linear-gradient(135deg,#07152f,#172c65,#35105c);
+ display:flex;justify-content:center;align-items:center
 }
-.app{width:100%;max-width:480px;text-align:center}
-.logo{font-size:42px;font-weight:900;color:#8daaff}
-.logo span{color:#b18cff}
-.panel{
- background:#171d35;border:1px solid #39466d;
- border-radius:22px;padding:24px;margin-top:24px;
- box-shadow:0 12px 40px #0007
+.game{
+ width:100%;max-width:520px;padding:25px;
+ background:#101d3c;border:1px solid #5368a0;
+ border-radius:24px;box-shadow:0 10px 40px #0008
 }
-h1{font-size:27px}
-p{color:#c4cce5}
+h1{font-size:36px;margin:5px}
+.brand{color:#a9c5ff;margin-bottom:25px}
+h2{font-size:23px}
 button{
- width:100%;padding:16px;margin:8px 0;
- border:0;border-radius:13px;font-size:17px;
- font-weight:bold;color:white;background:#465dd8
+ width:100%;padding:15px;margin:8px 0;border:0;
+ border-radius:12px;font-size:17px;font-weight:bold;
+ cursor:pointer;background:#3159b8;color:white
 }
-button:active{transform:scale(.98)}
-.answer{background:#293653;border:1px solid #52658f}
-.answer:disabled{opacity:.7}
-.small{font-size:14px;color:#aab8df}
+button:hover{background:#4978e8}
+.answer{background:#263b68;text-align:left}
+.answer:disabled{opacity:.8;cursor:default}
+.correct{background:#16834d!important}
+.wrong{background:#b52f42!important}
+#next,#restart{background:#e5a92c;color:#17213b}
+#question{font-size:21px;line-height:1.4}
+#progress{height:9px;background:#344466;border-radius:10px;overflow:hidden}
+#bar{height:100%;width:0;background:#48d6a0}
+.info{display:flex;justify-content:space-between;margin:18px 0}
+#message{min-height:35px;font-weight:bold}
+.small{color:#aebde0;font-size:13px}
 .hidden{display:none}
-#timer{font-size:28px;color:#ffd36b;font-weight:bold}
-#feedback{font-size:19px;font-weight:bold;min-height:28px}
 </style>
 </head>
 <body>
-<div class="app">
- <div class="logo">BG <span>QUIZ</span></div>
- <div class="small">ТВОЯТА ОНЛАЙН ВИКТОРИНА</div>
+<div class="game">
+ <h1>🇧🇬 BG QUIZ</h1>
+ <div class="brand">by Konstantin ⚽</div>
 
- <section id="home" class="panel">
-  <h1>Добре дошъл в BG quiz!</h1>
-  <p>Провери знанията си и събери точки!</p>
-  <button onclick="startGame()">🎮 Започни игра</button>
-  <p class="small">10 въпроса · 4 отговора · 15 секунди</p>
- </section>
+ <div id="start">
+  <h2>Добре дошъл в BG QUIZ!</h2>
+  <p>Провери знанията си за България и футбола!</p>
+  <p>20 въпроса • 3 живота ❤️❤️❤️</p>
+  <button onclick="startGame()">ЗАПОЧНИ ИГРАТА</button>
+  <p class="small">Създадена от Константин Найденов</p>
+ </div>
 
- <section id="game" class="panel hidden">
-  <p id="progress"></p>
-  <div id="timer">15</div>
-  <h1 id="question"></h1>
+ <div id="play" class="hidden">
+  <div class="info">
+   <span id="number">Въпрос 1/20</span>
+   <span id="lives">❤️❤️❤️</span>
+   <span id="score">Точки: 0</span>
+  </div>
+  <div id="progress"><div id="bar"></div></div>
+  <p id="category" class="small"></p>
+  <h2 id="question"></h2>
   <div id="answers"></div>
-  <div id="feedback"></div>
-  <p>Точки: <b id="score">0</b></p>
- </section>
-
- <section id="result" class="panel hidden">
-  <h1>🏆 Край на играта!</h1>
-  <h2 id="finalScore"></h2>
   <p id="message"></p>
-  <button onclick="startGame()">Играй отново</button>
- </section>
+  <button id="next" class="hidden" onclick="nextQuestion()">СЛЕДВАЩ ВЪПРОС</button>
+ </div>
+
+ <div id="result" class="hidden">
+  <h2 id="resultTitle"></h2>
+  <p id="resultText"></p>
+  <p id="finalScore"></p>
+  <button id="restart" onclick="startGame()">ОПИТАЙ ОТНОВО</button>
+ </div>
 </div>
 
 <script>
-const questions=[
-{q:"Коя е столицата на България?",a:["Пловдив","София","Варна","Русе"],c:1},
-{q:"Колко играчи има един футболен отбор на терена?",a:["9","10","11","12"],c:2},
-{q:"Коя планета е известна като Червената планета?",a:["Марс","Венера","Юпитер","Сатурн"],c:0},
-{q:"Кой е написал „Под игото“?",a:["Христо Ботев","Иван Вазов","Елин Пелин","Йордан Йовков"],c:1},
-{q:"Колко континента има?",a:["5","6","7","8"],c:2},
-{q:"Коя е най-голямата планета в Слънчевата система?",a:["Земята","Марс","Юпитер","Меркурий"],c:2},
-{q:"Кой е създал Facebook?",a:["Бил Гейтс","Марк Зукърбърг","Стив Джобс","Илон Мъск"],c:1},
-{q:"Коя е валутата на Япония?",a:["Евро","Долар","Йена","Паунд"],c:2},
-{q:"Колко страни има един триъгълник?",a:["2","3","4","5"],c:1},
-{q:"Кой спорт се играе на Уимбълдън?",a:["Тенис","Баскетбол","Волейбол","Хандбал"],c:0}
+const questions = [
+{c:"България",q:"Коя е столицата на България?",a:["София","Пловдив","Варна","Бургас"],r:0},
+{c:"България",q:"Кога България празнува Освобождението си?",a:["3 март","6 септември","24 май","22 септември"],r:0},
+{c:"България",q:"Коя година е основана българската държава?",a:["681 г.","681 пр.Хр.","1018 г.","1878 г."],r:0},
+{c:"България",q:"Кой е първият български владетел?",a:["Аспарух","Крум","Симеон","Борис"],r:0},
+{c:"България",q:"Коя е най-дългата река, която тече изцяло в България?",a:["Искър","Марица","Струма","Тунджа"],r:0},
+{c:"България",q:"Кой е най-високият връх в България?",a:["Мусала","Вихрен","Ботев","Черни връх"],r:0},
+{c:"България",q:"В коя планина се намира връх Мусала?",a:["Рила","Пирин","Родопи","Стара планина"],r:0},
+{c:"България",q:"Кой град е известен като морската столица?",a:["Варна","Русе","Плевен","Велико Търново"],r:0},
+{c:"България",q:"Кой е националният празник на България?",a:["3 март","1 май","6 май","1 ноември"],r:0},
+{c:"България",q:"Как се нарича българската азбука?",a:["Кирилица","Латиница","Глаголица","Гръцка"],r:0},
+{c:"България",q:"Кои братя са свързани със създаването на глаголицата?",a:["Кирил и Методий","Асен и Петър","Христо и Иван","Братя Миладинови"],r:0},
+{c:"България",q:"Коя е най-голямата планина в България по площ?",a:["Родопите","Рила","Пирин","Витоша"],r:0},
+{c:"България",q:"В кой град се намира Панорамата „Плевенска епопея“?",a:["Плевен","София","Видин","Шумен"],r:0},
+{c:"България",q:"Кой е написал „Под игото“?",a:["Иван Вазов","Христо Ботев","Елин Пелин","Йордан Йовков"],r:0},
+{c:"България",q:"Кой е наричан Апостола на свободата?",a:["Васил Левски","Христо Ботев","Георги Раковски","Любен Каравелов"],r:0},
+{c:"България",q:"Кога честваме Деня на независимостта?",a:["22 септември","3 март","6 май","24 май"],r:0},
+{c:"България",q:"Кой град е известен с Царевец?",a:["Велико Търново","Пловдив","Сливен","Казанлък"],r:0},
+{c:"България",q:"Кое море граничи с България?",a:["Черно море","Адриатическо море","Егейско море","Балтийско море"],r:0},
+{c:"България",q:"Кой е националният символ на България сред цветята?",a:["Розата","Лалето","Орхидеята","Лавандулата"],r:0},
+{c:"България",q:"Кой български владетел е известен със закона си срещу кражбите?",a:["Крум","Аспарух","Самуил","Симеон"],r:0},
+{c:"България",q:"Кой град е известен като Града под тепетата?",a:["Пловдив","Бургас","Добрич","Монтана"],r:0},
+{c:"България",q:"Коя е най-голямата река по дължина в България?",a:["Дунав","Искър","Марица","Осъм"],r:0},
+{c:"България",q:"Кой е авторът на „Хаджи Димитър“?",a:["Христо Ботев","Иван Вазов","Пейо Яворов","Димчо Дебелянов"],r:0},
+{c:"България",q:"Кой град е известен с Рилския манастир наблизо?",a:["Рила","Плевен","Варна","Русе"],r:0},
+{c:"България",q:"Кога България се присъединява към Европейския съюз?",a:["2007 г.","2004 г.","2010 г.","1999 г."],r:0},
+{c:"България",q:"Коя е валутата на България към декември 2026 г.?",a:["Евро","Лев","Долар","Лира"],r:0},
+{c:"България",q:"Кой български град е известен с Априлското въстание през 1876 г.?",a:["Копривщица","Варна","Бургас","Добрич"],r:0},
+{c:"България",q:"Кой е авторът на „Бай Ганьо“?",a:["Алеко Константинов","Иван Вазов","Елин Пелин","Йордан Йовков"],r:0},
+{c:"България",q:"Кой е химнът на България?",a:["Мила Родино","Върви, народе възродени","Хубава си, моя горо","Шуми Марица"],r:0},
+{c:"България",q:"Коя планина разделя България на Северна и Южна?",a:["Стара планина","Рила","Пирин","Родопи"],r:0},
+{c:"България",q:"Кой град е известен с Мадарския конник?",a:["Шумен","Плевен","София","Благоевград"],r:0},
+{c:"България",q:"Кой български цар е свързан със Златния век?",a:["Симеон I","Иван Асен II","Калоян","Самуил"],r:0},
+{c:"България",q:"Кой е най-големият град в България по население?",a:["София","Пловдив","Варна","Бургас"],r:0},
+{c:"България",q:"Кой български революционер е роден в Калофер?",a:["Христо Ботев","Васил Левски","Георги Раковски","Любен Каравелов"],r:0},
+{c:"България",q:"Кой празник отбелязваме на 24 май?",a:["Ден на българската азбука и просвета","Ден на независимостта","Ден на Съединението","Ден на Освобождението"],r:0},
+{c:"България",q:"Кой е символът на град Плевен?",a:["Плевенската панорама","Александър Невски","Мадарският конник","Царевец"],r:0},
+{c:"България",q:"В коя област се намира Кнежа?",a:["Плевенска","Варненска","Софийска","Бургаска"],r:0},
+{c:"България",q:"Кой е известен български владетел, победил византийците при Ахелой?",a:["Симеон I","Крум","Борис I","Самуил"],r:0},
+{c:"България",q:"Кой е авторът на „Немили-недраги“?",a:["Иван Вазов","Христо Ботев","Алеко Константинов","Елин Пелин"],r:0},
+{c:"България",q:"Кой град е известен с фестивала на розата?",a:["Казанлък","Плевен","Русе","Видин"],r:0},
+{c:"България",q:"Коя е най-голямата българска черноморска област?",a:["Бургаска","Плевенска","Пернишка","Видинска"],r:0},
+{c:"България",q:"Какъв е цветът на българското знаме най-отгоре?",a:["Бял","Зелен","Червен","Син"],r:0},
+{c:"България",q:"Кой град е известен с крепостта Баба Вида?",a:["Видин","Плевен","Сливен","Ямбол"],r:0},
+{c:"България",q:"Коя година е Съединението на България?",a:["1885 г.","1878 г.","1908 г.","1912 г."],r:0},
+{c:"България",q:"Кой е първият български космонавт?",a:["Георги Иванов","Александър Александров","Красимир Стоянов","Иван Костов"],r:0},
+{c:"България",q:"Кой град е известен с Аспаруховия мост?",a:["Варна","Русе","Плевен","София"],r:0},
+{c:"България",q:"Кой е най-високият връх в Пирин?",a:["Вихрен","Мусала","Ботев","Черни връх"],r:0},
+{c:"България",q:"Кой български празник е свързан с мартениците?",a:["Баба Марта","Гергьовден","Трифон Зарезан","Еньовден"],r:0},
+
+{c:"Футбол",q:"Коя година България достига полуфинал на Световното първенство?",a:["1994","1986","1998","2002"],r:0},
+{c:"Футбол",q:"Кой е известен като Камата?",a:["Христо Стоичков","Димитър Бербатов","Красимир Балъков","Любослав Пенев"],r:0},
+{c:"Футбол",q:"Кой българин печели „Златната топка“ през 1994 г.?",a:["Христо Стоичков","Димитър Бербатов","Емил Костадинов","Йордан Лечков"],r:0},
+{c:"Футбол",q:"Срещу кой отбор България играе на полуфинала на Световното през 1994 г.?",a:["Италия","Бразилия","Германия","Аржентина"],r:0},
+{c:"Футбол",q:"Кой отбелязва победния гол срещу Германия на Мондиал 1994?",a:["Йордан Лечков","Христо Стоичков","Красимир Балъков","Емил Костадинов"],r:0},
+{c:"Футбол",q:"Кой е най-големият стадион в България?",a:["Васил Левски","Георги Аспарухов","Българска армия","Христо Ботев"],r:0},
+{c:"Футбол",q:"Кой клуб е известен като „сините“ в България?",a:["Левски","ЦСКА","Лудогорец","Ботев"],r:0},
+{c:"Футбол",q:"Кой клуб е известен като „червените“?",a:["ЦСКА","Левски","Локомотив София","Черно море"],r:0},
+{c:"Футбол",q:"В кой град играе Лудогорец?",a:["Разград","Пловдив","София","Варна"],r:0},
+{c:"Футбол",q:"Кой български нападател играе за Манчестър Юнайтед и Фулъм?",a:["Димитър Бербатов","Христо Стоичков","Мартин Петров","Стилиян Петров"],r:0},
+{c:"Футбол",q:"Колко играчи има един футболен отбор на терена?",a:["11","10","12","9"],r:0},
+{c:"Футбол",q:"Колко минути е редовното време на футболен мач?",a:["90","80","100","60"],r:0},
+{c:"Футбол",q:"Как се нарича ударът от 11 метра?",a:["Дузпа","Корнер","Тъч","Фаул"],r:0},
+{c:"Футбол",q:"Кой е вратарят на терена?",a:["Играчът, който пази вратата","Нападателят","Съдията","Капитанът"],r:0},
+{c:"Футбол",q:"Кой клуб играе на стадион „Камп Ноу“?",a:["Барселона","Реал Мадрид","Атлетико Мадрид","Севиля"],r:0},
+{c:"Футбол",q:"Кой клуб е известен като „кралския клуб“?",a:["Реал Мадрид","Барселона","Ливърпул","Милан"],r:0},
+{c:"Футбол",q:"В коя държава е клубът Манчестър Сити?",a:["Англия","Испания","Италия","Германия"],r:0},
+{c:"Футбол",q:"Кой е най-известният футболен турнир за национални отбори в Европа?",a:["Европейско първенство","Шампионска лига","Лига Европа","Купа на краля"],r:0},
+{c:"Футбол",q:"Колко точки носи победата в стандартен футболен шампионат?",a:["3","1","2","4"],r:0},
+{c:"Футбол",q:"Какво означава хеттрик?",a:["Три гола от един играч","Три жълти картона","Три корнера","Три победи"],r:0},
+{c:"Футбол",q:"Кой български клуб е от Пловдив?",a:["Ботев Пловдив","Левски","ЦСКА","Лудогорец"],r:0},
+{c:"Футбол",q:"Кой е вечният съперник на Левски?",a:["ЦСКА","Лудогорец","Берое","Арда"],r:0},
+{c:"Футбол",q:"Кой клуб е от Ливърпул?",a:["Ливърпул","Челси","Арсенал","Тотнъм"],r:0},
+{c:"Футбол",q:"Кой е известен с номер 10 и играе за Аржентина?",a:["Лионел Меси","Кристиано Роналдо","Неймар","Мбапе"],r:0},
+{c:"Футбол",q:"От коя държава е Кристиано Роналдо?",a:["Португалия","Бразилия","Аржентина","Испания"],r:0},
+{c:"Футбол",q:"Кой клуб е от Мюнхен?",a:["Байерн Мюнхен","Борусия Дортмунд","Лайпциг","Шалке"],r:0},
+{c:"Футбол",q:"Как се нарича най-големият европейски клубен турнир?",a:["Шампионска лига","Лига на нациите","Европейско първенство","Купа на Азия"],r:0},
+{c:"Футбол",q:"Кой е известен като CR7?",a:["Кристиано Роналдо","Лионел Меси","Килиан Мбапе","Ерлинг Холанд"],r:0},
+{c:"Футбол",q:"От коя държава е клубът Ювентус?",a:["Италия","Англия","Франция","Германия"],r:0},
+{c:"Футбол",q:"Кой отбор е известен с прозвището „артилеристите“?",a:["Арсенал","Челси","Тотнъм","Ливърпул"],r:0},
+{c:"Футбол",q:"Кой клуб играе на стадион „Анфийлд“?",a:["Ливърпул","Манчестър Юнайтед","Арсенал","Евертън"],r:0},
+{c:"Футбол",q:"Коя държава спечели Световното първенство през 2022 г.?",a:["Аржентина","Франция","Бразилия","Германия"],r:0},
+{c:"Футбол",q:"Кой е капитанът на националния отбор на Португалия през последните години?",a:["Кристиано Роналдо","Бруно Фернандеш","Пепе","Бернардо Силва"],r:0},
+{c:"Футбол",q:"Кой български отбор е от Стара Загора?",a:["Берое","Левски","ЦСКА","Локомотив Пловдив"],r:0},
+{c:"Футбол",q:"Какво показва червеният картон?",a:["Изгонване от мача","Предупреждение","Гол","Смяна"],r:0},
+{c:"Футбол",q:"Какво показва жълтият картон?",a:["Предупреждение","Изгонване","Гол","Край на мача"],r:0},
+{c:"Футбол",q:"Кой български клуб е от Разград?",a:["Лудогорец","Левски","ЦСКА","Ботев"],r:0},
+{c:"Футбол",q:"Кой е известен като „Ел Класико“?",a:["Барселона – Реал Мадрид","Милан – Интер","Ливърпул – Евертън","Арсенал – Челси"],r:0},
+{c:"Футбол",q:"Кой е най-важният турнир за национални отбори в света?",a:["Световното първенство","Шампионска лига","Лига Европа","Купа на краля"],r:0},
+{c:"Футбол",q:"Кой е българският клуб от Кнежа?",a:["Мизия 1924","Левски","ЦСКА","Лудогорец"],r:0},
+{c:"Футбол",q:"Кой играч е известен с прозвището „Феномена“?",a:["Роналдо Назарио","Кристиано Роналдо","Роналдиньо","Неймар"],r:0},
+{c:"Футбол",q:"Кой клуб е от Париж?",a:["Пари Сен Жермен","Монако","Марсилия","Лион"],r:0},
+{c:"Футбол",q:"Кой е основният цвят на екипа на Барселона?",a:["Синьо и червено","Бяло","Зелено","Жълто"],r:0},
+{c:"Футбол",q:"Колко съдии обикновено ръководят мач на терена и край него?",a:["4","2","6","8"],r:0},
+{c:"Футбол",q:"Коя държава е родината на футбола в съвременния му вид?",a:["Англия","Бразилия","Италия","Испания"],r:0},
+{c:"Футбол",q:"Кой български футболист е известен като Туньо?",a:["Трифон Иванов","Христо Стоичков","Йордан Лечков","Красимир Балъков"],r:0}
 ];
 
-let list=[],index=0,score=0,time=15,clock=null,locked=false;
+let gameQuestions=[];
+let current=0;
+let score=0;
+let lives=3;
+let locked=false;
+let used=[];
 
 function startGame(){
- clearInterval(clock);
- list=[...questions].sort(()=>Math.random()-.5);
- index=0;score=0;
- document.getElementById("home").classList.add("hidden");
+ const saved=JSON.parse(localStorage.getItem("bgquiz_used")||"[]");
+ used=saved.filter(i=>i<questions.length);
+ if(questions.length-used.length<20)used=[];
+
+ let available=questions.map((q,i)=>i).filter(i=>!used.includes(i));
+ available.sort(()=>Math.random()-.5);
+ const selected=available.slice(0,20);
+ used=used.concat(selected);
+ localStorage.setItem("bgquiz_used",JSON.stringify(used));
+
+ gameQuestions=selected.map(i=>questions[i]);
+ current=0;score=0;lives=3;locked=false;
+ document.getElementById("start").classList.add("hidden");
  document.getElementById("result").classList.add("hidden");
- document.getElementById("game").classList.remove("hidden");
+ document.getElementById("play").classList.remove("hidden");
  showQuestion();
 }
 
 function showQuestion(){
  locked=false;
- time=15;
- const q=list[index];
- document.getElementById("progress").textContent=
- "Въпрос "+(index+1)+" от 10";
+ const q=gameQuestions[current];
+ document.getElementById("number").textContent=`Въпрос ${current+1}/20`;
+ document.getElementById("lives").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives);
+ document.getElementById("score").textContent="Точки: "+score;
+ document.getElementById("category").textContent="Категория: "+q.c;
  document.getElementById("question").textContent=q.q;
- document.getElementById("score").textContent=score;
- document.getElementById("feedback").textContent="";
- document.getElementById("timer").textContent=time;
- const box=document.getElementById("answers");
- box.innerHTML="";
- q.a.forEach((answer,i)=>{
-  const b=document.createElement("button");
-  b.className="answer";
-  b.textContent=String.fromCharCode(65+i)+". "+answer;
-  b.onclick=()=>choose(i);
-  box.appendChild(b);
+ document.getElementById("bar").style.width=(current/20*100)+"%";
+ document.getElementById("message").textContent="";
+ document.getElementById("next").classList.add("hidden");
+
+ const answers=document.getElementById("answers");
+ answers.innerHTML="";
+ let options=q.a.map((text,index)=>({text,correct:index===q.r}));
+ options.sort(()=>Math.random()-.5);
+
+ options.forEach(option=>{
+  const btn=document.createElement("button");
+  btn.className="answer";
+  btn.textContent=option.text;
+  btn.onclick=()=>chooseAnswer(btn,option.correct);
+  answers.appendChild(btn);
  });
- clearInterval(clock);
- clock=setInterval(()=>{
-  time--;
-  document.getElementById("timer").textContent=time;
-  if(time<=0) choose(-1);
- },1000);
 }
 
-function choose(choice){
+function chooseAnswer(btn,isCorrect){
  if(locked)return;
  locked=true;
- clearInterval(clock);
- const q=list[index];
  const buttons=document.querySelectorAll(".answer");
- buttons.forEach((b,i)=>{
-  b.disabled=true;
-  if(i===q.c)b.style.background="#16865b";
-  else if(i===choice)b.style.background="#a83c55";
- });
- if(choice===q.c){
-  score+=100;
-  document.getElementById("feedback").textContent="✓ Правилен отговор! +100";
+ buttons.forEach(b=>b.disabled=true);
+
+ if(isCorrect){
+  score++;
+  btn.classList.add("correct");
+  document.getElementById("message").textContent="ВЕРЕН ОТГОВОР! ✅";
  }else{
-  document.getElementById("feedback").textContent=
-  choice===-1?"Времето изтече!":"Грешен отговор!";
+  lives--;
+  btn.classList.add("wrong");
+  const q=gameQuestions[current];
+  const correct=q.a[q.r];
+  document.getElementById("message").textContent="Грешен отговор! Правилният е: "+correct;
  }
- document.getElementById("score").textContent=score;
- setTimeout(()=>{
-  index++;
-  if(index<10)showQuestion();
-  else finish();
- },1300);
+
+ document.getElementById("lives").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives);
+ document.getElementById("score").textContent="Точки: "+score;
+
+ if(lives<=0){
+  setTimeout(()=>finishGame(true),1200);
+ }else{
+  document.getElementById("next").classList.remove("hidden");
+ }
 }
 
-function finish(){
- document.getElementById("game").classList.add("hidden");
+function nextQuestion(){
+ current++;
+ if(current>=20)finishGame(false);
+ else showQuestion();
+}
+
+function finishGame(lost){
+ document.getElementById("play").classList.add("hidden");
  document.getElementById("result").classList.remove("hidden");
- document.getElementById("finalScore").textContent=score+" точки";
- document.getElementById("message").textContent=
- score===1000?"Невероятно! Всички отговори са верни!":
- score>=700?"Страхотно представяне!":
- score>=400?"Добра игра! Продължавай да тренираш!":
- "Опитай отново и подобри резултата си!";
+ document.getElementById("bar").style.width="100%";
+
+ if(lost){
+  document.getElementById("resultTitle").textContent="НЕГРАМОТНИК! 😂";
+  document.getElementById("resultText").textContent="Изгуби и трите си живота!";
+ }else{
+  document.getElementById("resultTitle").textContent="БРАВО! 🏆";
+  document.getElementById("resultText").textContent="Завърши всички 20 въпроса!";
+ }
+ document.getElementById("finalScore").textContent=
+ "Твоят резултат: "+score+" точки от "+(current+1)+" въпроса.";
 }
 </script>
 </body>
