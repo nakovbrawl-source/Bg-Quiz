@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BG quiz</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;color:white;
+ font-family:Arial,sans-serif;
+ background:radial-gradient(circle at top,#293c78,#101329 65%,#080b18);
+ display:flex;justify-content:center;align-items:center;padding:20px
+}
+.app{width:100%;max-width:480px;text-align:center}
+.logo{font-size:42px;font-weight:900;color:#8daaff}
+.logo span{color:#b18cff}
+.panel{
+ background:#171d35;border:1px solid #39466d;
+ border-radius:22px;padding:24px;margin-top:24px;
+ box-shadow:0 12px 40px #0007
+}
+h1{font-size:27px}
+p{color:#c4cce5}
+button{
+ width:100%;padding:16px;margin:8px 0;
+ border:0;border-radius:13px;font-size:17px;
+ font-weight:bold;color:white;background:#465dd8
+}
+button:active{transform:scale(.98)}
+.answer{background:#293653;border:1px solid #52658f}
+.answer:disabled{opacity:.7}
+.small{font-size:14px;color:#aab8df}
+.hidden{display:none}
+#timer{font-size:28px;color:#ffd36b;font-weight:bold}
+#feedback{font-size:19px;font-weight:bold;min-height:28px}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="logo">BG <span>QUIZ</span></div>
+ <div class="small">ТВОЯТА ОНЛАЙН ВИКТОРИНА</div>
+
+ <section id="home" class="panel">
+  <h1>Добре дошъл в BG quiz!</h1>
+  <p>Провери знанията си и събери точки!</p>
+  <button onclick="startGame()">🎮 Започни игра</button>
+  <p class="small">10 въпроса · 4 отговора · 15 секунди</p>
+ </section>
+
+ <section id="game" class="panel hidden">
+  <p id="progress"></p>
+  <div id="timer">15</div>
+  <h1 id="question"></h1>
+  <div id="answers"></div>
+  <div id="feedback"></div>
+  <p>Точки: <b id="score">0</b></p>
+ </section>
+
+ <section id="result" class="panel hidden">
+  <h1>🏆 Край на играта!</h1>
+  <h2 id="finalScore"></h2>
+  <p id="message"></p>
+  <button onclick="startGame()">Играй отново</button>
+ </section>
+</div>
+
+<script>
+const questions=[
+{q:"Коя е столицата на България?",a:["Пловдив","София","Варна","Русе"],c:1},
+{q:"Колко играчи има един футболен отбор на терена?",a:["9","10","11","12"],c:2},
+{q:"Коя планета е известна като Червената планета?",a:["Марс","Венера","Юпитер","Сатурн"],c:0},
+{q:"Кой е написал „Под игото“?",a:["Христо Ботев","Иван Вазов","Елин Пелин","Йордан Йовков"],c:1},
+{q:"Колко континента има?",a:["5","6","7","8"],c:2},
+{q:"Коя е най-голямата планета в Слънчевата система?",a:["Земята","Марс","Юпитер","Меркурий"],c:2},
+{q:"Кой е създал Facebook?",a:["Бил Гейтс","Марк Зукърбърг","Стив Джобс","Илон Мъск"],c:1},
+{q:"Коя е валутата на Япония?",a:["Евро","Долар","Йена","Паунд"],c:2},
+{q:"Колко страни има един триъгълник?",a:["2","3","4","5"],c:1},
+{q:"Кой спорт се играе на Уимбълдън?",a:["Тенис","Баскетбол","Волейбол","Хандбал"],c:0}
+];
+
+let list=[],index=0,score=0,time=15,clock=null,locked=false;
+
+function startGame(){
+ clearInterval(clock);
+ list=[...questions].sort(()=>Math.random()-.5);
+ index=0;score=0;
+ document.getElementById("home").classList.add("hidden");
+ document.getElementById("result").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+ showQuestion();
+}
+
+function showQuestion(){
+ locked=false;
+ time=15;
+ const q=list[index];
+ document.getElementById("progress").textContent=
+ "Въпрос "+(index+1)+" от 10";
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("score").textContent=score;
+ document.getElementById("feedback").textContent="";
+ document.getElementById("timer").textContent=time;
+ const box=document.getElementById("answers");
+ box.innerHTML="";
+ q.a.forEach((answer,i)=>{
+  const b=document.createElement("button");
+  b.className="answer";
+  b.textContent=String.fromCharCode(65+i)+". "+answer;
+  b.onclick=()=>choose(i);
+  box.appendChild(b);
+ });
+ clearInterval(clock);
+ clock=setInterval(()=>{
+  time--;
+  document.getElementById("timer").textContent=time;
+  if(time<=0) choose(-1);
+ },1000);
+}
+
+function choose(choice){
+ if(locked)return;
+ locked=true;
+ clearInterval(clock);
+ const q=list[index];
+ const buttons=document.querySelectorAll(".answer");
+ buttons.forEach((b,i)=>{
+  b.disabled=true;
+  if(i===q.c)b.style.background="#16865b";
+  else if(i===choice)b.style.background="#a83c55";
+ });
+ if(choice===q.c){
+  score+=100;
+  document.getElementById("feedback").textContent="✓ Правилен отговор! +100";
+ }else{
+  document.getElementById("feedback").textContent=
+  choice===-1?"Времето изтече!":"Грешен отговор!";
+ }
+ document.getElementById("score").textContent=score;
+ setTimeout(()=>{
+  index++;
+  if(index<10)showQuestion();
+  else finish();
+ },1300);
+}
+
+function finish(){
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("result").classList.remove("hidden");
+ document.getElementById("finalScore").textContent=score+" точки";
+ document.getElementById("message").textContent=
+ score===1000?"Невероятно! Всички отговори са верни!":
+ score>=700?"Страхотно представяне!":
+ score>=400?"Добра игра! Продължавай да тренираш!":
+ "Опитай отново и подобри резултата си!";
+}
+</script>
+</body>
+</html>
